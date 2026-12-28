@@ -390,13 +390,14 @@
           }).join("")
         : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Belum ada check-in.</td></tr>';
     }
-    function esc(s) {
+        function esc(s) {
       return String(s || "")
         .split("&").join("&")
         .split("<").join("<")
         .split(">").join(">")
         .split('"').join(""")
         .split("'").join("'");
+    
     }
   </script>
 </body>
