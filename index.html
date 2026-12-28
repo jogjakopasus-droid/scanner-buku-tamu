@@ -3,170 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Presensi QR Natal Komunitas (Sync Sheets)</title>
+  <title>Scanner Buku Tamu & Pendamping (Sync Sheets)</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --info: #38bdf8;
-      --border: #475569;
+      --bg: #0f172a; --card: #1e293b; --card-2: #334155; --text: #f8fafc;
+      --muted: #94a3b8; --accent: #22c55e; --warn: #f59e0b; --danger: #ef4444;
+      --info: #38bdf8; --border: #475569;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      display: grid;
-      gap: 16px;
-    }
-    header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    h1 { margin: 0; font-size: 1.25rem; }
-    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
-    .stats {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .stat-box {
-      background: var(--card-2);
-      padding: 8px 14px;
-      border-radius: 8px;
-      text-align: center;
-      min-width: 92px;
-    }
-    .stat-num { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
-    .stat-label { font-size: 0.75rem; color: var(--muted); }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-    @media (min-width: 780px) {
-      .grid { grid-template-columns: 1.05fr 0.95fr; }
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 1rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-    #reader {
-      width: 100%;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #020617;
-      min-height: 240px;
-    }
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    button, .file-label {
-      border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; }
+    header, .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    h1 { margin: 0; font-size: 1.2rem; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat-box { background: var(--card-2); padding: 8px 14px; border-radius: 8px; text-align: center; min-width: 92px; }
+    .stat-num { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 0.72rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 780px) { .grid { grid-template-columns: 1.05fr 0.95fr; } }
+    .card h2 { margin: 0 0 12px; font-size: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    #reader { width: 100%; border-radius: 10px; overflow: hidden; background: #020617; min-height: 240px; }
+    .btn-row, .sync-form, .manual-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button, a.btn-link { border: none; border-radius: 8px; padding: 10px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
     .btn-green { background: var(--accent); color: #052e16; }
     .btn-blue { background: var(--info); color: #082f49; }
     .btn-warn { background: var(--warn); color: #451a03; }
-    .btn-danger { background: var(--danger); color: #fff; }
     .btn-muted { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .manual-form, .sync-form {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    input[type="text"], input[type="url"] {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--text);
-      font-size: 0.92rem;
-    }
-    .alert {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      line-height: 1.4;
-      border-left: 4px solid transparent;
-    }
-    .alert-idle { background: rgba(148,163,184,0.12); border-color: var(--muted); color: var(--muted); }
-    .alert-ok { background: rgba(34,197,94,0.15); border-color: var(--accent); color: #dcfce7; }
-    .alert-dup { background: rgba(245,158,11,0.18); border-color: var(--warn); color: #fef3c7; }
-    .alert-err { background: rgba(239,68,68,0.18); border-color: var(--danger); color: #fee2e2; }
-    .table-wrap {
-      max-height: 380px;
-      overflow: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-top: 10px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-    th, td {
-      padding: 8px 10px;
-      text-align: left;
-      border-bottom: 1px solid rgba(148,163,184,0.18);
-    }
-    th {
-      background: var(--card-2);
-      position: sticky;
-      top: 0;
-    }
-    .badge {
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      display: inline-block;
-    }
+    input[type="text"], input[type="url"] { flex: 1; min-width: 180px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); }
+    .alert { margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 0.88rem; border-left: 4px solid var(--muted); background: rgba(148,163,184,0.12); }
+    .alert-ok { border-color: var(--accent); background: rgba(34,197,94,0.15); }
+    .alert-dup { border-color: var(--warn); background: rgba(245,158,11,0.18); }
+    .alert-err { border-color: var(--danger); background: rgba(239,68,68,0.18); }
+    .checkin-box { margin-top: 12px; padding: 12px; border-radius: 10px; background: #0f172a; border: 1px solid var(--info); }
+    .chk-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 0.9rem; }
+    .table-wrap { max-height: 380px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid rgba(148,163,184,0.18); }
+    th { background: var(--card-2); position: sticky; top: 0; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; display: inline-block; }
     .badge-ok { background: rgba(34,197,94,0.2); color: #86efac; }
-    .badge-walkin { background: rgba(56,189,248,0.2); color: #7dd3fc; }
     .badge-pending { background: rgba(245,158,11,0.22); color: #fde68a; }
+    .badge-dup { background: rgba(56,189,248,0.22); color: #7dd3fc; }
     .small-note { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
@@ -174,91 +56,61 @@
   <div class="container">
     <header>
       <div>
-        <h1>Presensi Kehadiran Natal Komunitas</h1>
-        <p class="subtitle">Scan QR Code <code>id_anggota</code> &amp; kirim otomatis ke Google Sheets</p>
+        <h1>Scanner Check-In Tamu & Pendamping</h1>
+        <p class="subtitle">Mode halaman mandiri + cek status Sheets sebelum kirim ulang pending</p>
       </div>
-      <div class="stats">
-        <div class="stat-box">
-          <div class="stat-num" id="statHadir">0</div>
-          <div class="stat-label">Sudah Hadir</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" id="statPending" style="color: var(--warn);">0</div>
-          <div class="stat-label">Belum Sync</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" id="statMaster" style="color: var(--info);">0</div>
-          <div class="stat-label">Data Anggota</div>
+      <div class="header-actions">
+        <a id="btnBackGas" href="#" class="btn-link btn-muted" style="display:none;">← Kembali ke Dashboard GAS</a>
+        <div class="stats">
+          <div class="stat-box"><div class="stat-num" id="statHadir">0</div><div class="stat-label">Check-In Lokal</div></div>
+          <div class="stat-box"><div class="stat-num" id="statPending" style="color:var(--warn);">0</div><div class="stat-label">Belum Sync</div></div>
         </div>
       </div>
     </header>
 
     <div class="card">
-      <h2>Pengaturan Webhook Google Sheets (Apps Script Web App)</h2>
+      <h2>URL Web App Google Apps Script (/exec)</h2>
       <form class="sync-form" onsubmit="saveWebhookUrl(event)">
-        <input
-          type="url"
-          id="webhookInput"
-          placeholder="Tempel URL Web App Google Apps Script (https://script.google.com/macros/s/.../exec)"
-        />
+        <input type="url" id="webhookInput" placeholder="https://script.google.com/macros/s/.../exec" />
         <button type="submit" class="btn-blue">Simpan URL</button>
-        <button type="button" class="btn-warn" onclick="retryPendingSync()">Kirim Ulang Pending</button>
+        <button type="button" class="btn-warn" id="btnRetry" onclick="retryPendingSync()">Kirim Ulang Pending</button>
       </form>
-      <p class="small-note">Jika internet sempat terputus saat <em>scan</em>, data tetap tersimpan di HP dan bisa dikirim ulang lewat tombol <strong>Kirim Ulang Pending</strong>.</p>
+      <p class="small-note">Jika dibuka dari tombol <b>📷 Scanner</b> di GAS, URL otomatis terisi dari parameter <code>?gas=</code>. Pastikan deployment GAS memakai <strong>Who has access: Anyone</strong>.</p>
     </div>
 
     <div class="grid">
       <section class="card">
-        <h2>1. Scanner QR Code &amp; Input Manual</h2>
+        <h2>1. Kamera & Pencarian ID Tamu</h2>
         <div id="reader"></div>
         <div class="btn-row">
           <button class="btn-green" id="btnStartCam" onclick="startScanner()">Nyalakan Kamera</button>
-          <button class="btn-muted" id="btnStopCam" onclick="stopScanner()" disabled>Matikan Kamera</button>
+          <button class="btn-muted" id="btnSwitchCam" onclick="switchCamera()">Kamera: Belakang</button>
+          <button class="btn-muted" id="btnStopCam" onclick="stopScanner()" disabled>Matikan</button>
         </div>
 
         <form class="manual-form" onsubmit="handleManualSubmit(event)">
-          <input type="text" id="manualInput" placeholder="Masukkan atau cari id_anggota / nama..." autocomplete="off" />
-          <button type="submit" class="btn-blue">Check-In</button>
+          <input type="text" id="manualInput" placeholder="ID Tamu (misal: TM-001-12) atau URL QR..." autocomplete="off" />
+          <button type="submit" class="btn-blue">Cari</button>
         </form>
 
-        <div id="statusBox" class="alert alert-idle">
-          Siap memindai. Arahkan kamera ke QR Code peserta atau ketik <code>id_anggota</code>.
+        <div id="checkinBox" class="checkin-box" style="display:none;">
+          <div style="font-weight:700; color:var(--info);" id="chkTitle"></div>
+          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;" id="chkId"></div>
+          <div id="chkList"></div>
+          <div class="btn-row">
+            <button class="btn-green" onclick="confirmRemoteCheckIn()">Konfirmasi Check-In</button>
+            <button class="btn-muted" onclick="hideCheckIn()">Batal</button>
+          </div>
         </div>
 
-        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
-          <strong style="font-size: 0.9rem;">Import Master Anggota (CSV: <code>id_anggota,nama,no_wa</code>)</strong>
-          <div class="btn-row">
-            <label class="file-label btn-muted">
-              Pilih File CSV Anggota
-              <input type="file" id="csvMasterInput" accept=".csv,text/csv" style="display:none" onchange="importMasterCSV(event)" />
-            </label>
-            <button class="btn-muted" onclick="loadSampleMembers()">Isi Contoh Anggota</button>
-            <button class="btn-danger" onclick="resetMasterMembers()">Reset Master</button>
-          </div>
-          <p class="small-note">Klik <strong>Reset Master</strong> untuk mengosongkan daftar anggota di perangkat ini tanpa menghapus riwayat kehadiran.</p>
-        </div>
+        <div id="statusBox" class="alert">Siap memindai QR Code tamu.</div>
       </section>
 
       <section class="card">
-        <h2>2. Daftar Hadir Real-Time</h2>
-        <div class="btn-row" style="margin-top: 0;">
-          <button class="btn-green" onclick="exportCSV()">Export CSV</button>
-          <button class="btn-blue" onclick="copyWASummary()">Salin Rekap WA</button>
-          <button class="btn-danger" onclick="resetAttendance()">Reset Hadir</button>
-        </div>
-
-        <input type="text" id="searchLog" placeholder="Filter daftar hadir (nama atau id_anggota)..." oninput="renderTable()" style="width:100%; margin-top:10px;" />
-
+        <h2>2. Log Check-In Perangkat Ini</h2>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Waktu</th>
-                <th>ID Anggota</th>
-                <th>Nama</th>
-                <th>Status</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Waktu</th><th>ID Tamu</th><th>Tamu Utama</th><th>Hadir</th><th>Sync</th></tr></thead>
             <tbody id="logBody"></tbody>
           </table>
         </div>
@@ -267,362 +119,268 @@
   </div>
 
   <script>
-    const DEFAULT_WEBHOOK_URL = "";
+    const STORAGE_LOG = "buku_tamu_scanner_log_v1";
+    const STORAGE_WEBHOOK = "buku_tamu_gas_url_v1";
+    const STORAGE_FACING = "buku_tamu_facing_v1";
 
-    const STORAGE_MASTER = "natal_master_anggota_v1";
-    const STORAGE_LOG = "natal_log_hadir_v1";
-    const STORAGE_WEBHOOK = "natal_sheets_webhook_v1";
+    const gasParam = new URLSearchParams(location.search).get("gas");
+    let webhookUrl = (gasParam && gasParam.trim()) || localStorage.getItem(STORAGE_WEBHOOK) || "";
+    if (gasParam && gasParam.trim()) {
+      try { localStorage.setItem(STORAGE_WEBHOOK, webhookUrl); } catch (_) {}
+    }
 
-    let members = loadJSON(STORAGE_MASTER, []);
-    let attendance = loadJSON(STORAGE_LOG, []);
-    let webhookUrl = localStorage.getItem(STORAGE_WEBHOOK) || DEFAULT_WEBHOOK_URL;
-    let html5QrCode = null;
-    let lastScanCode = "";
-    let lastScanTime = 0;
+    let attendance = JSON.parse(localStorage.getItem(STORAGE_LOG) || "[]");
+    let facingMode = localStorage.getItem(STORAGE_FACING) === "user" ? "user" : "environment";
+    let html5QrCode = null, lastCode = "", lastTime = 0, currentGuest = null, isSyncing = false;
 
     document.getElementById("webhookInput").value = webhookUrl;
-
-    function loadJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
+    if (webhookUrl) {
+      const backBtn = document.getElementById("btnBackGas");
+      backBtn.href = webhookUrl;
+      backBtn.style.display = "inline-flex";
     }
+    updateSwitchLabel();
+    renderAll();
 
-    function saveState() {
-      localStorage.setItem(STORAGE_MASTER, JSON.stringify(members));
+    function saveLog() {
       localStorage.setItem(STORAGE_LOG, JSON.stringify(attendance));
-      updateStats();
-      renderTable();
     }
-
-    function resetMasterMembers() {
-      if (!confirm("Yakin ingin mengosongkan seluruh data master anggota di perangkat ini?")) return;
-      members = [];
-      saveState();
-      setAlert("idle", "Data master anggota telah di-reset.");
+    function updateSwitchLabel() {
+      document.getElementById("btnSwitchCam").textContent =
+        facingMode === "user" ? "Kamera: Depan" : "Kamera: Belakang";
     }
-
     function saveWebhookUrl(e) {
       e.preventDefault();
-      webhookUrl = (document.getElementById("webhookInput").value || "").trim();
+      webhookUrl = document.getElementById("webhookInput").value.trim();
       localStorage.setItem(STORAGE_WEBHOOK, webhookUrl);
-      setAlert("ok", webhookUrl ? "URL Web App Google Sheets tersimpan." : "URL Web App dikosongkan (mode lokal saja).");
+      const backBtn = document.getElementById("btnBackGas");
+      if (webhookUrl) {
+        backBtn.href = webhookUrl;
+        backBtn.style.display = "inline-flex";
+      } else {
+        backBtn.style.display = "none";
+      }
+      setAlert("ok", "URL Web App tersimpan.");
     }
-
-    function updateStats() {
-      const pendingCount = attendance.filter(a => !a.synced).length;
-      document.getElementById("statHadir").textContent = attendance.length;
-      document.getElementById("statPending").textContent = pendingCount;
-      document.getElementById("statMaster").textContent = members.length;
+    function setAlert(type, msg) {
+      const el = document.getElementById("statusBox");
+      el.className = "alert" + (type ? " alert-" + type : "");
+      el.innerHTML = msg;
     }
-
-    function setAlert(type, htmlMsg) {
-      const box = document.getElementById("statusBox");
-      box.className = "alert alert-" + type;
-      box.innerHTML = htmlMsg;
-    }
-
     function playBeep(ok = true) {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "sine";
         osc.frequency.value = ok ? 880 : 260;
         gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + (ok ? 0.12 : 0.25));
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + (ok ? 0.12 : 0.25));
       } catch {}
     }
+    function extractId(raw) {
+      const s = String(raw || "").trim();
+      const m = s.match(/[?&](?:checkin|qr)=([^&]+)/i);
+      return m ? decodeURIComponent(m[1]).trim() : s;
+    }
+    function lookupJsonp(idTamu) {
+      return new Promise((resolve, reject) => {
+        if (!webhookUrl) return reject(new Error("URL Web App belum diisi."));
+        const cb = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        const timer = setTimeout(() => { cleanup(); reject(new Error("Timeout lookup.")); }, 8000);
+        function cleanup() { clearTimeout(timer); delete window[cb]; script.remove(); }
+        window[cb] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error("Gagal memuat JSONP.")); };
+        script.src = `${webhookUrl}?action=lookup&id=${encodeURIComponent(idTamu)}&_t=${Date.now()}&callback=${cb}`;
+        document.body.appendChild(script);
+      });
+    }
+    async function handleScannedId(raw) {
+      const idTamu = extractId(raw);
+      if (!idTamu) return;
 
-    async function sendToGoogleSheets(entry) {
-      if (!webhookUrl) return false;
+      const localExisting = attendance.find(a => a.idTamu.toLowerCase() === idTamu.toLowerCase() && !a.conflictDuplicate);
+      if (localExisting) {
+        playBeep(false);
+        return setAlert("dup", `ID <code>${esc(idTamu)}</code> sudah ada di log perangkat ini (${localExisting.synced ? "Tersinkron" : "Menunggu sync pending"}).`);
+      }
+
+      try {
+        const res = await lookupJsonp(idTamu);
+        if (!res.found) {
+          playBeep(false);
+          return setAlert("err", `ID <code>${esc(idTamu)}</code> tidak ditemukan di <code>Data_Tamu</code>.`);
+        }
+        if (res.status === "Hadir") {
+          playBeep(false);
+          return setAlert("dup", `<strong>${esc(res.nama)}</strong> (<code>${esc(res.id)}</code>) sudah tercatat <strong>Hadir</strong> di Sheets.`);
+        }
+        currentGuest = res;
+        document.getElementById("chkTitle").textContent = res.nama;
+        document.getElementById("chkId").textContent = "ID: " + res.id;
+        let html = `<label class="chk-row"><input type="checkbox" class="chk-p" checked data-nama="${esc(res.nama)}" data-kat="Utama"> <b>${esc(res.nama)}</b> (Utama)</label>`;
+        (res.pendamping || []).forEach(p => {
+          html += `<label class="chk-row"><input type="checkbox" class="chk-p" checked data-nama="${esc(p)}" data-kat="Pendamping"> ${esc(p)} (Pendamping)</label>`;
+        });
+        document.getElementById("chkList").innerHTML = html;
+        document.getElementById("checkinBox").style.display = "block";
+        playBeep(true);
+      } catch (err) {
+        setAlert("err", "Lookup gagal: " + esc(err.message));
+      }
+    }
+    function hideCheckIn() {
+      currentGuest = null;
+      document.getElementById("checkinBox").style.display = "none";
+    }
+    async function confirmRemoteCheckIn() {
+      if (!currentGuest) return;
+      const hadirNames = Array.from(document.querySelectorAll(".chk-p:checked")).map(el => ({
+        nama: el.dataset.nama, kategori: el.dataset.kat
+      }));
+      if (!hadirNames.length) return setAlert("err", "Pilih minimal 1 orang yang hadir.");
+
+      const now = new Date();
+      const entry = {
+        waktu: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        idTamu: currentGuest.id,
+        nama: currentGuest.nama,
+        hadirNames,
+        synced: false,
+        conflictDuplicate: false
+      };
+      attendance.unshift(entry);
+      saveLog();
+      await pushEntry(entry, { skipPreCheck: true });
+      hideCheckIn();
+      renderAll();
+    }
+    async function pushEntry(entry, opts = {}) {
+      if (!webhookUrl) return { status: "offline" };
+
+      if (!opts.skipPreCheck) {
+        try {
+          const latest = await lookupJsonp(entry.idTamu);
+          if (latest && latest.found && latest.status === "Hadir") {
+            entry.synced = true;
+            entry.conflictDuplicate = true;
+            saveLog();
+            return { status: "duplicate" };
+          }
+        } catch (_) {
+          return { status: "retry_failed" };
+        }
+      }
+
       try {
         await fetch(webhookUrl, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            waktu: entry.waktu,
-            id_anggota: entry.id_anggota,
-            nama: entry.nama,
-            no_wa: entry.no_wa,
-            tipe: entry.tipe,
-            timestamp: entry.timestamp
-          })
+          body: JSON.stringify({ action: "checkin", idTamu: entry.idTamu, hadirNames: entry.hadirNames })
         });
         entry.synced = true;
-        saveState();
-        return true;
-      } catch (err) {
+        entry.conflictDuplicate = false;
+        saveLog();
+        setAlert("ok", `Check-in <strong>${esc(entry.nama)}</strong> (${entry.hadirNames.length} orang) dikirim ke Sheets.`);
+        return { status: "sent" };
+      } catch {
         entry.synced = false;
-        saveState();
-        return false;
+        saveLog();
+        setAlert("dup", `Tersimpan lokal (pending) untuk <strong>${esc(entry.nama)}</strong>.`);
+        return { status: "retry_failed" };
       }
     }
-
     async function retryPendingSync() {
+      if (isSyncing) return;
       if (!webhookUrl) {
-        setAlert("err", "Isi dan simpan URL Web App Google Sheets terlebih dahulu.");
-        return;
+        return setAlert("err", "Isi dan simpan URL Web App Google Apps Script terlebih dahulu.");
       }
-      const pending = attendance.filter(a => !a.synced);
-      if (pending.length === 0) {
-        setAlert("ok", "Semua data kehadiran sudah tersinkronisasi.");
-        return;
+      const pending = attendance.filter(a => !a.synced && !a.conflictDuplicate);
+      if (!pending.length) {
+        return setAlert("ok", "Tidak ada data pending yang perlu dikirim ulang.");
       }
-      let sent = 0;
+
+      isSyncing = true;
+      const btn = document.getElementById("btnRetry");
+      btn.disabled = true;
+      btn.textContent = "Mengecek...";
+
+      let sent = 0, skippedDup = 0, failed = 0;
       for (const item of [...pending].reverse()) {
-        const ok = await sendToGoogleSheets(item);
-        if (ok) sent++;
-      }
-      setAlert("ok", `Berhasil mengirim ulang <strong>${sent}</strong> dari <strong>${pending.length}</strong> data pending ke Google Sheets.`);
-    }
-
-    async function processCheckIn(rawInput) {
-      const clean = (rawInput || "").trim();
-      if (!clean) {
-        setAlert("err", "Masukkan atau pindai <code>id_anggota</code> terlebih dahulu.");
-        return;
+        const res = await pushEntry(item, { skipPreCheck: false });
+        if (res.status === "sent") sent++;
+        else if (res.status === "duplicate") skippedDup++;
+        else failed++;
       }
 
-      const member = members.find(
-        m => m.id_anggota.toLowerCase() === clean.toLowerCase()
-      );
-      const targetId = member ? member.id_anggota : clean;
-
-      const existing = attendance.find(
-        a => a.id_anggota.toLowerCase() === targetId.toLowerCase()
-      );
-
-      if (existing) {
-        playBeep(false);
-        setAlert(
-          "dup",
-          `<strong>Sudah Terdaftar Hadir!</strong><br/>ID: <code>${escapeHtml(existing.id_anggota)}</code> — <strong>${escapeHtml(existing.nama)}</strong><br/>Waktu masuk sebelumnya: ${escapeHtml(existing.waktu)}`
-        );
-        return;
-      }
-
-      const now = new Date();
-      const jam = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      const entry = {
-        waktu: jam,
-        timestamp: now.toISOString(),
-        id_anggota: targetId,
-        nama: member ? member.nama : "Tamu / Walk-in (" + targetId + ")",
-        no_wa: member ? member.no_wa : "",
-        tipe: member ? "Terdaftar" : "Walk-in",
-        synced: false
-      };
-
-      attendance.unshift(entry);
-      saveState();
-      playBeep(true);
-
-      const syncedNow = await sendToGoogleSheets(entry);
-      const syncInfo = !webhookUrl
-        ? "Mode lokal (URL Sheets belum diatur)"
-        : syncedNow
-          ? "Terkirim ke Google Sheets"
-          : "Tersimpan lokal (gagal kirim, masuk antrean pending)";
+      btn.disabled = false;
+      btn.textContent = "Kirim Ulang Pending";
+      isSyncing = false;
+      renderAll();
 
       setAlert(
-        "ok",
-        `<strong>Check-In Berhasil!</strong><br/>ID: <code>${escapeHtml(entry.id_anggota)}</code> — <strong>${escapeHtml(entry.nama)}</strong> (${entry.waktu})<br/><span style="font-size:0.82rem;">Status Sheets: ${escapeHtml(syncInfo)}</span>`
+        failed ? "dup" : "ok",
+        `Sync pending selesai: <strong>${sent}</strong> terkirim, <strong>${skippedDup}</strong> dilewati (sudah Hadir di Sheets), <strong>${failed}</strong> gagal/timeout.`
       );
     }
-
     function handleManualSubmit(e) {
       e.preventDefault();
-      const input = document.getElementById("manualInput");
-      const val = input.value.trim();
-      if (!val) return;
-      const byName = members.find(m => m.nama.toLowerCase() === val.toLowerCase());
-      processCheckIn(byName ? byName.id_anggota : val);
-      input.value = "";
-      input.focus();
+      const inp = document.getElementById("manualInput");
+      if (!inp.value.trim()) return;
+      handleScannedId(inp.value.trim());
+      inp.value = "";
     }
-
     async function startScanner() {
       if (html5QrCode && html5QrCode.isScanning) return;
-      if (typeof Html5Qrcode === "undefined") {
-        setAlert("err", "Library kamera gagal dimuat. Pastikan ada koneksi internet atau gunakan input manual.");
-        return;
-      }
       html5QrCode = new Html5Qrcode("reader");
       try {
         await html5QrCode.start(
-          { facingMode: "environment" },
+          { facingMode },
           { fps: 10, qrbox: { width: 220, height: 220 } },
-          (decodedText) => {
-            const nowMs = Date.now();
-            if (decodedText === lastScanCode && nowMs - lastScanTime < 2500) return;
-            lastScanCode = decodedText;
-            lastScanTime = nowMs;
-            processCheckIn(decodedText);
+          (decoded) => {
+            const t = Date.now();
+            if (decoded === lastCode && t - lastTime < 2500) return;
+            lastCode = decoded; lastTime = t;
+            handleScannedId(decoded);
           },
           () => {}
         );
         document.getElementById("btnStartCam").disabled = true;
         document.getElementById("btnStopCam").disabled = false;
       } catch (err) {
-        setAlert("err", "Kamera tidak dapat dibuka: " + escapeHtml(String(err)) + ". Pastikan halaman dibuka lewat HTTPS.");
+        setAlert("err", "Kamera gagal dibuka: " + esc(err));
       }
     }
-
+    async function switchCamera() {
+      facingMode = facingMode === "environment" ? "user" : "environment";
+      localStorage.setItem(STORAGE_FACING, facingMode);
+      updateSwitchLabel();
+      await stopScanner();
+      await startScanner();
+    }
     async function stopScanner() {
       if (html5QrCode && html5QrCode.isScanning) {
-        await html5QrCode.stop();
-        await html5QrCode.clear();
+        await html5QrCode.stop(); await html5QrCode.clear();
       }
       document.getElementById("btnStartCam").disabled = false;
       document.getElementById("btnStopCam").disabled = true;
     }
-
-    function parseCSVLine(line) {
-      const result = [];
-      let cur = "";
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          inQuotes = !inQuotes;
-        } else if (ch === "," && !inQuotes) {
-          result.push(cur.trim());
-          cur = "";
-        } else {
-          cur += ch;
-        }
-      }
-      result.push(cur.trim());
-      return result;
+    function renderAll() {
+      const pendingCount = attendance.filter(a => !a.synced && !a.conflictDuplicate).length;
+      document.getElementById("statHadir").textContent = attendance.filter(a => !a.conflictDuplicate).length;
+      document.getElementById("statPending").textContent = pendingCount;
+      document.getElementById("logBody").innerHTML = attendance.length
+        ? attendance.map(a => {
+            let badge = '<span class="badge badge-pending">Pending</span>';
+            if (a.conflictDuplicate) badge = '<span class="badge badge-dup">Sudah Hadir</span>';
+            else if (a.synced) badge = '<span class="badge badge-ok">OK</span>';
+            return `<tr><td>${esc(a.waktu)}</td><td><code>${esc(a.idTamu)}</code></td><td>${esc(a.nama)}</td><td>${a.hadirNames.length}</td><td>${badge}</td></tr>`;
+          }).join("")
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Belum ada check-in.</td></tr>`;
     }
-
-    function importMasterCSV(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
-        if (lines.length < 2) {
-          setAlert("err", "File CSV kosong atau tidak memiliki data baris.");
-          return;
-        }
-        const parsed = [];
-        for (let i = 1; i < lines.length; i++) {
-          const [id_anggota, nama, no_wa] = parseCSVLine(lines[i]);
-          if (id_anggota) {
-            parsed.push({
-              id_anggota,
-              nama: nama || id_anggota,
-              no_wa: no_wa || ""
-            });
-          }
-        }
-        members = parsed;
-        saveState();
-        setAlert("ok", `Berhasil meng-import <strong>${members.length}</strong> data anggota dari CSV.`);
-      };
-      reader.readAsText(file);
-      event.target.value = "";
-    }
-
-    function loadSampleMembers() {
-      members = [
-        { id_anggota: "MBR-001", nama: "Andi Pratama", no_wa: "628111111111" },
-        { id_anggota: "MBR-002", nama: "Siti Rahmawati", no_wa: "628222222222" },
-        { id_anggota: "MBR-003", nama: "Budi Santoso", no_wa: "628333333333" }
-      ];
-      saveState();
-      setAlert("ok", "Contoh 3 anggota (<code>MBR-001</code> s/d <code>MBR-003</code>) berhasil dimuat.");
-    }
-
-    function renderTable() {
-      const q = (document.getElementById("searchLog").value || "").toLowerCase().trim();
-      const tbody = document.getElementById("logBody");
-      const filtered = attendance.filter(
-        a => a.id_anggota.toLowerCase().includes(q) || a.nama.toLowerCase().includes(q)
-      );
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:16px;">Belum ada data kehadiran.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(a => `
-        <tr>
-          <td>${escapeHtml(a.waktu)}</td>
-          <td><code>${escapeHtml(a.id_anggota)}</code></td>
-          <td>${escapeHtml(a.nama)}</td>
-          <td>
-            <span class="badge ${a.tipe === "Terdaftar" ? "badge-ok" : "badge-walkin"}">${escapeHtml(a.tipe)}</span>
-            ${a.synced ? "" : `<span class="badge badge-pending">Pending</span>`}
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function exportCSV() {
-      if (attendance.length === 0) {
-        setAlert("err", "Belum ada data kehadiran untuk di-export.");
-        return;
-      }
-      const headers = ["waktu_masuk", "id_anggota", "nama", "no_wa", "tipe", "synced", "timestamp_iso"];
-      const rows = [...attendance].reverse().map(a =>
-        [a.waktu, a.id_anggota, a.nama, a.no_wa, a.tipe, a.synced ? "YES" : "NO", a.timestamp]
-          .map(val => `"${String(val || "").replace(/"/g, '""')}"`)
-          .join(",")
-      );
-      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `presensi-natal-${new Date().toISOString().slice(0, 10)}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function copyWASummary() {
-      const walkinCount = attendance.filter(a => a.tipe !== "Terdaftar").length;
-      const registeredCount = attendance.length - walkinCount;
-      const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      const text =
-        `*Update Kehadiran Natal Komunitas (${jam} WIB)*\n` +
-        `• Total Hadir: *${attendance.length}* orang\n` +
-        `• Anggota Terdaftar: ${registeredCount}\n` +
-        `• Tamu / Walk-in: ${walkinCount}`;
-
-      navigator.clipboard?.writeText(text).then(() => {
-        setAlert("ok", "Ringkasan kehadiran berhasil disalin ke *clipboard* untuk ditempel ke WhatsApp.");
-      }).catch(() => {
-        setAlert("dup", "Gagal menyalin otomatis. Silakan salin manual:<br/><pre>" + escapeHtml(text) + "</pre>");
-      });
-    }
-
-    function resetAttendance() {
-      if (!confirm("Yakin ingin menghapus seluruh riwayat kehadiran yang tersimpan di perangkat ini?")) return;
-      attendance = [];
-      saveState();
-      setAlert("idle", "Riwayat kehadiran telah di-reset.");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    updateStats();
-    renderTable();
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[c])); }
   </script>
 </body>
 </html>
