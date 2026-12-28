@@ -60,7 +60,7 @@
         <p class="subtitle">Mode halaman mandiri + cek status Sheets sebelum kirim ulang pending</p>
       </div>
       <div class="header-actions">
-        <a id="btnBackGas" href="#" class="btn-link btn-muted" style="display:none;">← Kembali ke Dashboard GAS</a>
+        <a id="btnBackGas" href="#" class="btn-link btn-muted" style="display:none;">Kembali ke Dashboard GAS</a>
         <div class="stats">
           <div class="stat-box"><div class="stat-num" id="statHadir">0</div><div class="stat-label">Check-In Lokal</div></div>
           <div class="stat-box"><div class="stat-num" id="statPending" style="color:var(--warn);">0</div><div class="stat-label">Belum Sync</div></div>
@@ -75,7 +75,7 @@
         <button type="submit" class="btn-blue">Simpan URL</button>
         <button type="button" class="btn-warn" id="btnRetry" onclick="retryPendingSync()">Kirim Ulang Pending</button>
       </form>
-      <p class="small-note">Jika dibuka dari tombol <b>📷 Scanner</b> di GAS, URL otomatis terisi dari parameter <code>?gas=</code>. Pastikan deployment GAS memakai <strong>Who has access: Anyone</strong>.</p>
+      <p class="small-note">Jika dibuka dari tombol Scanner di GAS, URL otomatis terisi dari parameter <code>?gas=</code>. Pastikan deployment GAS memakai <strong>Who has access: Anyone</strong>.</p>
     </div>
 
     <div class="grid">
@@ -89,7 +89,7 @@
         </div>
 
         <form class="manual-form" onsubmit="handleManualSubmit(event)">
-          <input type="text" id="manualInput" placeholder="ID Tamu (misal: TM-001-12) atau URL QR..." autocomplete="off" />
+          <input type="text" id="manualInput" placeholder="ID Tamu (misal: TM-001-66) atau URL QR..." autocomplete="off" />
           <button type="submit" class="btn-blue">Cari</button>
         </form>
 
@@ -167,16 +167,20 @@
       el.className = "alert" + (type ? " alert-" + type : "");
       el.innerHTML = msg;
     }
-    function playBeep(ok = true) {
+    function playBeep(ok) {
+      if (ok === undefined) ok = true;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.frequency.value = ok ? 880 : 260;
         gain.gain.value = 0.08;
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + (ok ? 0.12 : 0.25));
-      } catch {}
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (ok ? 0.12 : 0.25));
+      } catch (_) {}
     }
     function extractId(raw) {
       const s = String(raw || "").trim();
@@ -184,15 +188,19 @@
       return m ? decodeURIComponent(m[1]).trim() : s;
     }
     function lookupJsonp(idTamu) {
-      return new Promise((resolve, reject) => {
+      return new Promise(function(resolve, reject) {
         if (!webhookUrl) return reject(new Error("URL Web App belum diisi."));
         const cb = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
         const script = document.createElement("script");
-        const timer = setTimeout(() => { cleanup(); reject(new Error("Timeout lookup.")); }, 8000);
-        function cleanup() { clearTimeout(timer); delete window[cb]; script.remove(); }
-        window[cb] = (data) => { cleanup(); resolve(data); };
-        script.onerror = () => { cleanup(); reject(new Error("Gagal memuat JSONP.")); };
-        script.src = `${webhookUrl}?action=lookup&id=${encodeURIComponent(idTamu)}&_t=${Date.now()}&callback=${cb}`;
+        const timer = setTimeout(function() { cleanup(); reject(new Error("Timeout lookup.")); }, 8000);
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cb];
+          script.remove();
+        }
+        window[cb] = function(data) { cleanup(); resolve(data); };
+        script.onerror = function() { cleanup(); reject(new Error("Gagal memuat JSONP.")); };
+        script.src = webhookUrl + "?action=lookup&id=" + encodeURIComponent(idTamu) + "&_t=" + Date.now() + "&callback=" + cb;
         document.body.appendChild(script);
       });
     }
@@ -200,28 +208,30 @@
       const idTamu = extractId(raw);
       if (!idTamu) return;
 
-      const localExisting = attendance.find(a => a.idTamu.toLowerCase() === idTamu.toLowerCase() && !a.conflictDuplicate);
+      const localExisting = attendance.find(function(a) {
+        return a.idTamu.toLowerCase() === idTamu.toLowerCase() && !a.conflictDuplicate;
+      });
       if (localExisting) {
         playBeep(false);
-        return setAlert("dup", `ID <code>${esc(idTamu)}</code> sudah ada di log perangkat ini (${localExisting.synced ? "Tersinkron" : "Menunggu sync pending"}).`);
+        return setAlert("dup", "ID <code>" + esc(idTamu) + "</code> sudah ada di log perangkat ini.");
       }
 
       try {
         const res = await lookupJsonp(idTamu);
         if (!res.found) {
           playBeep(false);
-          return setAlert("err", `ID <code>${esc(idTamu)}</code> tidak ditemukan di <code>Data_Tamu</code>.`);
+          return setAlert("err", "ID <code>" + esc(idTamu) + "</code> tidak ditemukan di <code>Data_Tamu</code>.");
         }
         if (res.status === "Hadir") {
           playBeep(false);
-          return setAlert("dup", `<strong>${esc(res.nama)}</strong> (<code>${esc(res.id)}</code>) sudah tercatat <strong>Hadir</strong> di Sheets.`);
+          return setAlert("dup", "<strong>" + esc(res.nama) + "</strong> (<code>" + esc(res.id) + "</code>) sudah tercatat <strong>Hadir</strong>.");
         }
         currentGuest = res;
         document.getElementById("chkTitle").textContent = res.nama;
         document.getElementById("chkId").textContent = "ID: " + res.id;
-        let html = `<label class="chk-row"><input type="checkbox" class="chk-p" checked data-nama="${esc(res.nama)}" data-kat="Utama"> <b>${esc(res.nama)}</b> (Utama)</label>`;
-        (res.pendamping || []).forEach(p => {
-          html += `<label class="chk-row"><input type="checkbox" class="chk-p" checked data-nama="${esc(p)}" data-kat="Pendamping"> ${esc(p)} (Pendamping)</label>`;
+        let html = '<label class="chk-row"><input type="checkbox" class="chk-p" checked data-nama="' + esc(res.nama) + '" data-kat="Utama"> <b>' + esc(res.nama) + '</b> (Utama)</label>';
+        (res.pendamping || []).forEach(function(p) {
+          html += '<label class="chk-row"><input type="checkbox" class="chk-p" checked data-nama="' + esc(p) + '" data-kat="Pendamping"> ' + esc(p) + ' (Pendamping)</label>';
         });
         document.getElementById("chkList").innerHTML = html;
         document.getElementById("checkinBox").style.display = "block";
@@ -236,9 +246,9 @@
     }
     async function confirmRemoteCheckIn() {
       if (!currentGuest) return;
-      const hadirNames = Array.from(document.querySelectorAll(".chk-p:checked")).map(el => ({
-        nama: el.dataset.nama, kategori: el.dataset.kat
-      }));
+      const hadirNames = Array.from(document.querySelectorAll(".chk-p:checked")).map(function(el) {
+        return { nama: el.dataset.nama, kategori: el.dataset.kat };
+      });
       if (!hadirNames.length) return setAlert("err", "Pilih minimal 1 orang yang hadir.");
 
       const now = new Date();
@@ -246,7 +256,7 @@
         waktu: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
         idTamu: currentGuest.id,
         nama: currentGuest.nama,
-        hadirNames,
+        hadirNames: hadirNames,
         synced: false,
         conflictDuplicate: false
       };
@@ -256,7 +266,8 @@
       hideCheckIn();
       renderAll();
     }
-    async function pushEntry(entry, opts = {}) {
+    async function pushEntry(entry, opts) {
+      opts = opts || {};
       if (!webhookUrl) return { status: "offline" };
 
       if (!opts.skipPreCheck) {
@@ -283,24 +294,20 @@
         entry.synced = true;
         entry.conflictDuplicate = false;
         saveLog();
-        setAlert("ok", `Check-in <strong>${esc(entry.nama)}</strong> (${entry.hadirNames.length} orang) dikirim ke Sheets.`);
+        setAlert("ok", "Check-in <strong>" + esc(entry.nama) + "</strong> (" + entry.hadirNames.length + " orang) dikirim ke Sheets.");
         return { status: "sent" };
-      } catch {
+      } catch (_) {
         entry.synced = false;
         saveLog();
-        setAlert("dup", `Tersimpan lokal (pending) untuk <strong>${esc(entry.nama)}</strong>.`);
+        setAlert("dup", "Tersimpan lokal (pending) untuk <strong>" + esc(entry.nama) + "</strong>.");
         return { status: "retry_failed" };
       }
     }
     async function retryPendingSync() {
       if (isSyncing) return;
-      if (!webhookUrl) {
-        return setAlert("err", "Isi dan simpan URL Web App Google Apps Script terlebih dahulu.");
-      }
-      const pending = attendance.filter(a => !a.synced && !a.conflictDuplicate);
-      if (!pending.length) {
-        return setAlert("ok", "Tidak ada data pending yang perlu dikirim ulang.");
-      }
+      if (!webhookUrl) return setAlert("err", "Isi dan simpan URL Web App GAS terlebih dahulu.");
+      const pending = attendance.filter(function(a) { return !a.synced && !a.conflictDuplicate; });
+      if (!pending.length) return setAlert("ok", "Tidak ada data pending.");
 
       isSyncing = true;
       const btn = document.getElementById("btnRetry");
@@ -308,7 +315,7 @@
       btn.textContent = "Mengecek...";
 
       let sent = 0, skippedDup = 0, failed = 0;
-      for (const item of [...pending].reverse()) {
+      for (const item of pending.slice().reverse()) {
         const res = await pushEntry(item, { skipPreCheck: false });
         if (res.status === "sent") sent++;
         else if (res.status === "duplicate") skippedDup++;
@@ -319,11 +326,7 @@
       btn.textContent = "Kirim Ulang Pending";
       isSyncing = false;
       renderAll();
-
-      setAlert(
-        failed ? "dup" : "ok",
-        `Sync pending selesai: <strong>${sent}</strong> terkirim, <strong>${skippedDup}</strong> dilewati (sudah Hadir di Sheets), <strong>${failed}</strong> gagal/timeout.`
-      );
+      setAlert(failed ? "dup" : "ok", "Sync selesai: <strong>" + sent + "</strong> terkirim, <strong>" + skippedDup + "</strong> duplikat, <strong>" + failed + "</strong> gagal.");
     }
     function handleManualSubmit(e) {
       e.preventDefault();
@@ -333,24 +336,30 @@
       inp.value = "";
     }
     async function startScanner() {
+      if (typeof Html5Qrcode === "undefined") {
+        return setAlert("err", "Pustaka kamera gagal dimuat. Cek koneksi internet / blokir unpkg.");
+      }
       if (html5QrCode && html5QrCode.isScanning) return;
       html5QrCode = new Html5Qrcode("reader");
       try {
         await html5QrCode.start(
-          { facingMode },
+          { facingMode: facingMode },
           { fps: 10, qrbox: { width: 220, height: 220 } },
-          (decoded) => {
+          function(decoded) {
             const t = Date.now();
             if (decoded === lastCode && t - lastTime < 2500) return;
-            lastCode = decoded; lastTime = t;
+            lastCode = decoded;
+            lastTime = t;
             handleScannedId(decoded);
           },
-          () => {}
+          function() {}
         );
         document.getElementById("btnStartCam").disabled = true;
         document.getElementById("btnStopCam").disabled = false;
       } catch (err) {
-        setAlert("err", "Kamera gagal dibuka: " + esc(err));
+        const name = (err && err.name) ? err.name + ": " : "";
+        const msg = (err && err.message) ? err.message : String(err);
+        setAlert("err", "Kamera gagal dibuka: " + esc(name + msg));
       }
     }
     async function switchCamera() {
@@ -362,25 +371,33 @@
     }
     async function stopScanner() {
       if (html5QrCode && html5QrCode.isScanning) {
-        await html5QrCode.stop(); await html5QrCode.clear();
+        await html5QrCode.stop();
+        await html5QrCode.clear();
       }
       document.getElementById("btnStartCam").disabled = false;
       document.getElementById("btnStopCam").disabled = true;
     }
     function renderAll() {
-      const pendingCount = attendance.filter(a => !a.synced && !a.conflictDuplicate).length;
-      document.getElementById("statHadir").textContent = attendance.filter(a => !a.conflictDuplicate).length;
+      const pendingCount = attendance.filter(function(a) { return !a.synced && !a.conflictDuplicate; }).length;
+      document.getElementById("statHadir").textContent = attendance.filter(function(a) { return !a.conflictDuplicate; }).length;
       document.getElementById("statPending").textContent = pendingCount;
       document.getElementById("logBody").innerHTML = attendance.length
-        ? attendance.map(a => {
+        ? attendance.map(function(a) {
             let badge = '<span class="badge badge-pending">Pending</span>';
             if (a.conflictDuplicate) badge = '<span class="badge badge-dup">Sudah Hadir</span>';
             else if (a.synced) badge = '<span class="badge badge-ok">OK</span>';
-            return `<tr><td>${esc(a.waktu)}</td><td><code>${esc(a.idTamu)}</code></td><td>${esc(a.nama)}</td><td>${a.hadirNames.length}</td><td>${badge}</td></tr>`;
+            return "<tr><td>" + esc(a.waktu) + "</td><td><code>" + esc(a.idTamu) + "</code></td><td>" + esc(a.nama) + "</td><td>" + a.hadirNames.length + "</td><td>" + badge + "</td></tr>";
           }).join("")
-        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Belum ada check-in.</td></tr>`;
+        : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Belum ada check-in.</td></tr>';
     }
-    function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[c])); }
+    function esc(s) {
+      return String(s || "")
+        .split("&").join("&")
+        .split("<").join("<")
+        .split(">").join(">")
+        .split('"').join(""")
+        .split("'").join("'");
+    }
   </script>
 </body>
 </html>
