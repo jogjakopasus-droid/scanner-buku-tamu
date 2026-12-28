@@ -391,12 +391,11 @@
         : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Belum ada check-in.</td></tr>';
     }
         function esc(s) {
-      return String(s || "")
-        .split("&").join("&")
-        .split("<").join("<")
-        .split(">").join(">")
-        .split('"').join(""")
-        .split("'").join("'");
+  const div = document.createElement("div");
+  div.textContent = String(s == null ? "" : s);
+  return div.innerHTML;
+}
+
     
     }
   </script>
